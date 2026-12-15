@@ -1,11 +1,11 @@
 /* =========================================================
-   GetXH Automation — shared site logic
+   Dohat — shared site logic
    👉 EDIT YOUR CONTACT DETAILS HERE:
    ========================================================= */
 const CONFIG = {
   whatsappNumber: "918239474289", // country code + number, no +, no spaces
-  whatsappMessage: "Hi GetXH! I'd like to know how you can help me capture and convert more leads.",
-  email: "hello@getxhautomation.in",
+  whatsappMessage: "Hi Dohat! I'd like to know how you can help me capture and convert more leads.",
+  email: "sawai@dohatsolutions.com",
   // ---- PLACEHOLDERS — replace these three values with real links ----
   // While a value is still the placeholder, buttons fall back to a safe default
   // (booking → the contact form, demo video → "How it works", intro video → hidden).
@@ -25,14 +25,14 @@ function whatsappLink(message) {
 (function wireWhatsApp() {
   document.querySelectorAll("[data-wa]").forEach((el) => {
     const message = el.dataset.package
-      ? "Hi GetXH! I’m interested in the " + el.dataset.package + " package."
+      ? "Hi Dohat! I’m interested in the " + el.dataset.package + " package."
       : CONFIG.whatsappMessage;
     el.href = whatsappLink(message);
     el.target = "_blank";
     el.rel = "noopener";
   });
   document.querySelectorAll("[data-email]").forEach((el) => {
-    el.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Discovery Call Request — GetXH");
+    el.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Discovery Call Request — Dohat");
   });
 })();
 
@@ -101,15 +101,33 @@ function whatsappLink(message) {
   if (!form) return;
   const status = document.getElementById("contactStatus");
   const button = form.querySelector('[type="submit"]');
-  const plan = new URLSearchParams(location.search).get("plan") || "";
-  if (plan) form.elements.message.value = "I'm interested in the " + plan + ".";
+  const query = new URLSearchParams(location.search);
+  const gap = query.get("interest") === "gap-report";
+  const selection = query.get("plan");
+  const plan = !gap && ["Pilot", "Monthly plan", "Custom build"].includes(selection) ? selection : "";
+  const context = document.getElementById("enquiryContext");
+  const prefix = gap ? "Certificate gap report requested. " : "";
+  if (context && (plan || gap)) {
+    context.hidden = false;
+    context.textContent = gap
+      ? "Leave your contact details. We’ll follow up to discuss your property list and missing certificates."
+      : "Selected plan: " + plan;
+    if (gap) {
+      document.querySelector("#contact summary").textContent = "Request a certificate gap report";
+      button.textContent = "Request a gap report";
+      form.elements.message.maxLength -= prefix.length;
+    }
+  }
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (button.disabled) return;
     button.disabled = true;
-    status.textContent = "Sending enquiry?";
+    status.textContent = "Sending enquiry…";
     try {
-      const res = await fetch("https://backend-for-getxh-automation.onrender.com/api/enquiries", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({...Object.fromEntries(new FormData(form)),plan})});
+      const enquiry = Object.fromEntries(new FormData(form));
+      enquiry.message = prefix + enquiry.message;
+      if (enquiry.message.length > 600) throw new Error("Please shorten your message to " + form.elements.message.maxLength + " characters.");
+      const res = await fetch("https://backend-for-getxh-automation.onrender.com/api/enquiries", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({...enquiry,plan})});
       if (!res.ok) throw new Error(res.status === 400 ? "Check your name, phone number and email address." : "Could not send. Please try again.");
       form.reset();
       status.textContent = "Enquiry received. Our team will contact you.";

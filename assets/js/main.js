@@ -5,7 +5,7 @@
 const CONFIG = {
   whatsappNumber: "918239474289", // country code + number, no +, no spaces
   whatsappMessage: "Hi Dohat! I'd like to know how you can help me capture and convert more leads.",
-  email: "hello@getxhautomation.in",
+  email: "sawai@dohatsolutions.com",
   // ---- PLACEHOLDERS — replace these three values with real links ----
   // While a value is still the placeholder, buttons fall back to a safe default
   // (booking → the contact form, demo video → "How it works", intro video → hidden).

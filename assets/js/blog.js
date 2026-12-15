@@ -14,10 +14,14 @@ const element = (tag,text) => {
 async function showArticles() {
   const id = new URLSearchParams(location.search).get('id');
   document.getElementById('back').hidden = !id;
+  articles.textContent = id ? 'Loading article…' : 'Loading articles…';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const res = await fetch('https://backend-for-getxh-automation.onrender.com/api/blog' + (id ? '?id='+encodeURIComponent(id) : ''));
+    const res = await fetch('https://backend-for-getxh-automation.onrender.com/api/blog' + (id ? '?id='+encodeURIComponent(id) : ''), {signal:controller.signal});
     if (!res.ok) throw Error(res.status===404 && id ? 'Article not found.' : 'Articles could not be loaded.');
     const data = await res.json();
+    if (id ? typeof data?.title !== 'string' : !Array.isArray(data)) throw Error();
     articles.replaceChildren();
     const date = value => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
     if(id) {
@@ -63,6 +67,15 @@ async function showArticles() {
     }
     if(!results.children.length) results.textContent='No matching articles.';
     } search.oninput=render;render();
-  } catch(error) { articles.textContent = error.message; }
+  } catch(error) {
+    articles.textContent = error.message === 'Article not found.' ? error.message :
+      controller.signal.aborted ? 'Loading timed out.' : 'Articles could not be loaded.';
+    const retry = element('button','Retry');
+    retry.className = 'btn btn--primary btn--sm';
+    retry.onclick = showArticles;
+    articles.append(' ',retry);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 showArticles();

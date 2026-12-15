@@ -1,5 +1,5 @@
 /* =========================================================
-   GetXH Automation — Design System (shared across all pages)
+   Dohat — Design System (shared across all pages)
    ========================================================= */
 
 /* ---------- Tokens ---------- */
@@ -132,11 +132,9 @@ h3{font-size:1.18rem;letter-spacing:-.02em}
 .brand__name{font-size:1.06rem}
 .brand__name b{font-weight:850}
 .brand__name span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand__logo{width:56px;height:56px;flex:none;border-radius:14px;
-  background:#fff url(../logo.jpg?v=2) no-repeat 50% 50%;background-size:165%;
-  border:1px solid var(--line);box-shadow:var(--sh-sm)}
-.footer__brand .brand__logo{border-color:rgba(255,255,255,.16)}
-@media(max-width:560px){.brand__logo{width:48px;height:48px}}
+.page-index .nav .brand{color:white}
+#contact{scroll-margin-top:90px}
+.nav a:focus-visible,.nav button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .nav__links{display:flex;gap:6px}
 .nav__links a{
   position:relative;font-size:.93rem;font-weight:550;color:var(--slate);
@@ -932,7 +930,7 @@ section[id],h2[id],form[id]{scroll-margin-top:104px}
 
 /* FAQ: anchor the "+" marker to the summary row (it was drifting to the page edge) */
 .faq__item summary{position:relative}
-/* GetXH product site */
+/* Dohat product site */
 :root{
   --ink:#17213a;--slate:#424c60;--slate-2:#546078;
   --brand:#344bc4;--brand-dk:#2b3fb0;--bg:#f7f7f4;--bg-soft:#efefeb;
@@ -950,7 +948,6 @@ h1,h2,h3,h4{letter-spacing:-.035em}
 .nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .nav__inner,.nav.scrolled .nav__inner{margin:0 auto;width:100%;padding:10px 24px;min-height:68px;border:0;border-radius:0;background:transparent;backdrop-filter:none;box-shadow:none}
 .nav .brand{gap:8px}
-.nav .brand__logo{width:36px;height:36px;border-radius:7px;background-size:150%}
 .brand__wordmark{white-space:nowrap;font-weight:800;font-size:1.04rem}
 .brand__wordmark span{font-size:.8rem;font-weight:650;color:var(--slate)}
 .nav__links{gap:3px}
@@ -1069,7 +1066,7 @@ h1 .gradient-text,h2 .gradient-text{color:inherit}
 .policy-contents,.admin-login-wrap{background:var(--bg-soft)}
 .bubble--tag{background:#e8f5ee;border-color:#bad9c7;color:#215d40}
 
-/* GetXH editorial layout. The selected workflow reads from intake to outcome. */
+/* Dohat editorial layout. The selected workflow reads from intake to outcome. */
 :root {
   --brand:#0060f0; --brand-dk:#004ebf; --ink:#101820; --slate:#394550;
   --bg:#fff; --bg-soft:#f3f6fa; --brand-tint:#edf4ff; --brand-line:#bed4f5;

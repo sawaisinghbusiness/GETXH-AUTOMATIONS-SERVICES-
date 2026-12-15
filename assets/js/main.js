@@ -1,10 +1,10 @@
 /* =========================================================
-   GetXH Automation — shared site logic
+   Dohat — shared site logic
    👉 EDIT YOUR CONTACT DETAILS HERE:
    ========================================================= */
 const CONFIG = {
   whatsappNumber: "918239474289", // country code + number, no +, no spaces
-  whatsappMessage: "Hi GetXH! I'd like to know how you can help me capture and convert more leads.",
+  whatsappMessage: "Hi Dohat! I'd like to know how you can help me capture and convert more leads.",
   email: "hello@getxhautomation.in",
   // ---- PLACEHOLDERS — replace these three values with real links ----
   // While a value is still the placeholder, buttons fall back to a safe default
@@ -25,14 +25,14 @@ function whatsappLink(message) {
 (function wireWhatsApp() {
   document.querySelectorAll("[data-wa]").forEach((el) => {
     const message = el.dataset.package
-      ? "Hi GetXH! I’m interested in the " + el.dataset.package + " package."
+      ? "Hi Dohat! I’m interested in the " + el.dataset.package + " package."
       : CONFIG.whatsappMessage;
     el.href = whatsappLink(message);
     el.target = "_blank";
     el.rel = "noopener";
   });
   document.querySelectorAll("[data-email]").forEach((el) => {
-    el.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Discovery Call Request — GetXH");
+    el.href = "mailto:" + CONFIG.email + "?subject=" + encodeURIComponent("Discovery Call Request — Dohat");
   });
 })();
 

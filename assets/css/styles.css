@@ -151,12 +151,14 @@ h3{font-size:1.18rem;letter-spacing:-.02em}
 
 @media(max-width:880px){
   .nav__links{
-    position:absolute;top:74px;left:16px;right:16px;flex-direction:column;gap:4px;
-    background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border:1px solid var(--line);
+    position:absolute;top:74px;right:0;width:min(82vw,320px);flex-direction:column;gap:4px;
+    overscroll-behavior:contain;
+    max-height:calc(100dvh - 150px);overflow-y:auto;
+    background:#fff;border:1px solid var(--line);
     border-radius:20px;padding:14px;box-shadow:var(--sh-md);
-    opacity:0;visibility:hidden;transform:translateY(-10px);transition:.3s var(--ease);
+    opacity:0;visibility:hidden;transform:translateX(0);clip-path:inset(0 0 0 100%);transition:clip-path .25s var(--ease),opacity .25s;
   }
-  .nav.open .nav__links{opacity:1;visibility:visible;transform:none}
+  .nav.open .nav__links{opacity:1;visibility:visible;clip-path:inset(0 -24px -24px -24px);transform:none}
   .nav__links a{padding:13px 16px;font-size:1rem}
   .nav__burger{display:flex}
   .nav__right .btn{display:none}
@@ -1023,7 +1025,10 @@ h1,h2,h3,h4{letter-spacing:-.035em}
   .hero__copy{text-align:left}
   .hero__copy .lead{margin-inline:0}
   .hero__copy .hero__cta{justify-content:flex-start}
-  .nav__links{top:68px;border-radius:10px}
+  .nav__links{top:68px;border-radius:12px 0 0 12px}
+  .nav__links .admin-entry{color:var(--ink)}
+  .nav__links .btn{margin-top:6px}
+  .nav__links a:focus-visible{outline-offset:-2px}
 }
 @media(max-width:600px){
   .nav__inner,.nav.scrolled .nav__inner{padding-inline:16px}
@@ -1128,3 +1133,6 @@ h1 .gradient-text,h2 .gradient-text{color:inherit}
 .enquiry-record a,.enquiry-related {color:var(--brand-dk);text-decoration:underline;text-underline-offset:4px}
 .enquiry-related {display:inline-block;margin-top:15px;font-size:.88rem}
 @media(max-width:680px){.enquiry-desk{grid-template-columns:1fr}.enquiry-record{border:0;border-top:1px solid var(--line);padding:18px}.enquiry-chat header{padding-inline:18px}}
+
+.nav .brand img{display:block;object-fit:contain}
+.page-index .nav .brand img{filter:invert(1)}

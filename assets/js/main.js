@@ -62,7 +62,29 @@ function whatsappLink(message) {
     nav.classList.toggle("open", open);
     burger.setAttribute("aria-expanded", String(open));
   };
-  burger.addEventListener("click", () => setMenuOpen(!nav.classList.contains("open")));
+  const menu = nav.querySelector(".nav__links");
+  const actions = nav.querySelectorAll(".nav__right > a");
+  const mobile = window.matchMedia("(max-width: 880px)");
+  function placeActions() {
+    setMenuOpen(false);
+    if (!menu) return;
+    if (mobile.matches) menu.append(...actions);
+    else burger.before(...actions);
+  }
+  placeActions();
+  mobile.addEventListener("change", placeActions);
+
+  burger.addEventListener("click", () => {
+    const opening = !nav.classList.contains("open");
+    setMenuOpen(opening);
+    if (opening) menu.querySelector("a")?.focus({preventScroll: true});
+  });
+  document.addEventListener("click", event => {
+    if (!nav.contains(event.target)) setMenuOpen(false);
+  });
+  nav.addEventListener("focusout", event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) setMenuOpen(false);
+  });
   nav.querySelectorAll(".nav__links a").forEach((link) =>
     link.addEventListener("click", () => setMenuOpen(false))
   );

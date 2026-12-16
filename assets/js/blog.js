@@ -1,79 +1,107 @@
-function coverImage(post) {
-  if (!post.cover || !/^https:\/\//i.test(post.cover)) return null;
-  const img=document.createElement('img');
-  img.src=post.cover;img.alt='';img.loading='lazy';img.className='journal-cover';
-  img.addEventListener('error',()=>img.remove(),{once:true});
-  return img;
-}
+'use strict';
 const articles = document.getElementById('articles');
-const element = (tag,text) => {
-  const item = document.createElement(tag);
-  item.textContent = text;
-  return item;
-};
+const search = document.getElementById('blogSearch');
+const topics = document.getElementById('topics');
+const id = new URLSearchParams(location.search).get('id') || location.pathname.match(/^\/blog\/([a-z0-9-]+)\/?$/i)?.[1];
+const {make} = journal;
+document.getElementById('back').hidden = !id;
+document.getElementById('catalog').hidden = !!id;
+
+function message(text, action, label) {
+  const box = make('div','','journal-message');
+  box.append(make('p',text));
+  if (action) {
+    const btn = make('button',label,'btn btn--primary btn--sm');
+    btn.onclick = action;
+    box.append(btn);
+  }
+  articles.replaceChildren(box);
+}
+
+function showListing(posts) {
+  for (const category of [...new Set(posts.map(p=>p.category).filter(Boolean))].sort()) {
+    topics.add(new Option(category,category));
+  }
+  function reset() {
+    search.value = topics.value = '';
+    render();
+    search.focus();
+  }
+  function render() {
+    if (!posts.length) return message('No articles published yet.');
+    const query = search.value.toLowerCase().trim();
+    const results = make('div','','blog-grid');
+    for (const post of posts) {
+      if (topics.value && post.category !== topics.value) continue;
+      if (![post.title,post.category,post.excerpt].join(' ').toLowerCase().includes(query)) continue;
+      const card = make('a','','blog-card');
+      card.href = '/blog/?id=' + encodeURIComponent(post.id);
+      const img = journal.image(post.cover,post.cover_alt || '');
+      if (img) card.append(img);
+      card.append(make('h2',post.title));
+      if (post.excerpt) card.append(make('p',post.excerpt));
+      const bottom = make('div','','card-foot');
+      bottom.append(make('span',[post.category,journal.date(post.published_at),journal.duration(post)].filter(Boolean).join(' · ')),make('strong','Read →'));
+      card.append(bottom);
+      results.append(card);
+    }
+    if (!results.children.length) return message('No matching articles.',reset,'Clear filters');
+    articles.replaceChildren(results);
+  }
+  search.oninput = topics.onchange = render;
+  render();
+}
+
+function showStory(post) {
+  const url = new URL(document.querySelector('link[rel="canonical"]').href);
+  url.searchParams.set('id',id);
+  document.querySelector('link[rel="canonical"]').href = url.href;
+  document.title = post.seo_title || post.title + ' | Dohat';
+  const description = post.seo_description || post.excerpt || (post.body || '').replace(/<[^>]*>/g,' ').trim().slice(0,160);
+  const image = journal.webUrl(post.cover);
+  if (description) document.querySelector('meta[name="description"]').content = description;
+  document.querySelector('meta[property="og:type"]').content = 'article';
+  if (image) document.querySelector('meta[name="twitter:card"]').content = 'summary_large_image';
+  for (const [key,value] of Object.entries({url:url.href,title:document.title,description,image})) {
+    if (!value) continue;
+    for (const network of ['og','twitter']) {
+      const attr = network==='og' ? 'property' : 'name';
+      const tag = document.querySelector('meta['+attr+'="'+network+':'+key+'"]') || document.createElement('meta');
+      tag.setAttribute(attr,network+':'+key);
+      tag.content = value;
+      document.head.append(tag);
+    }
+  }
+  const schema = make('script');
+  schema.type = 'application/ld+json';
+  schema.textContent = JSON.stringify({'@context':'https://schema.org','@type':'BlogPosting',headline:post.title,
+    url:url.href,description,image:image||undefined,datePublished:post.published_at,dateModified:post.updated_at,
+    publisher:{'@type':'Organization',name:'Dohat'}});
+  document.head.append(schema);
+  const end = make('div','','story-end');
+  const back = make('a','← All articles');
+  back.href = '/blog/';
+  const contact = make('a','Discuss your workflow →','btn btn--primary');
+  contact.href = '/about/#contact';
+  end.append(back,contact);
+  articles.replaceChildren(journal.article(post),end);
+}
+
 async function showArticles() {
-  const id = new URLSearchParams(location.search).get('id');
-  document.getElementById('back').hidden = !id;
   articles.textContent = id ? 'Loading article…' : 'Loading articles…';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
+  const timer = setTimeout(()=>controller.abort(),12000);
   try {
-    const res = await fetch('https://backend-for-getxh-automation.onrender.com/api/blog' + (id ? '?id='+encodeURIComponent(id) : ''), {signal:controller.signal});
-    if (!res.ok) throw Error(res.status===404 && id ? 'Article not found.' : 'Articles could not be loaded.');
+    const res = await fetch('https://backend-for-getxh-automation.onrender.com/api/blog' +
+      (id ? '?id='+encodeURIComponent(id) : ''), {signal:controller.signal});
+    if (id && res.status===404) return message('Article not found.');
+    if (!res.ok) throw Error();
     const data = await res.json();
     if (id ? typeof data?.title !== 'string' : !Array.isArray(data)) throw Error();
-    articles.replaceChildren();
-    const date = value => new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
-    if(id) {
-      document.title = data.title+' | Dohat';
-      const url = new URL(document.querySelector('link[rel="canonical"]').href);
-      url.searchParams.set('id', id);
-      document.querySelector('link[rel="canonical"]').href = url.href;
-      for (const [key,value] of Object.entries({url:url.href,title:document.title,description:data.excerpt,image:data.cover})) {
-        if (!value || (key==='image' && !value.startsWith('https://'))) continue;
-        for (const network of ['og','twitter']) {
-          const attr = network==='og' ? 'property' : 'name';
-          const tag = document.querySelector(`meta[${attr}="${network}:${key}"]`) || document.createElement('meta');
-          tag.setAttribute(attr,network+':'+key);
-          tag.content=value;
-          document.head.append(tag);
-        }
-      }
-      document.getElementById('journalTitle').textContent = data.title;
-      document.getElementById('allPosts').hidden=true; const body=articleBody(data.body);
-      body.className = 'article-text';
-      const image=coverImage(data); if(image) articles.append(image);
-      articles.append(element('time',[data.category,date(data.published_at)].filter(Boolean).join(' · ')),body);
-      return;
-    }
-    if (!data.length) articles.textContent = 'No articles published yet.';
-    if (!data.length) return;
-    const label=element('label','Search articles');
-    const search=document.createElement('input');
-    search.type='search';label.append(search);articles.append(label);
-    const results=document.createElement('div');results.className='blog-grid';articles.append(results);
-    function render(){
-    results.replaceChildren();
-    const query=search.value.toLowerCase().trim();
-    for(const post of data.filter(p=>[p.title,p.category,p.excerpt].join(' ').toLowerCase().includes(query))) {
-      const row = document.createElement('article');
-      row.className='blog-card'; const heading = document.createElement('h2');
-      const link = element('a',post.title);
-      link.href = '/blog/?id='+encodeURIComponent(post.id);
-      heading.append(link);
-      const img=coverImage(post); if(img)row.append(img);
-      row.append(element('time',[post.category,date(post.published_at)].filter(Boolean).join(' · ')),heading,element('p',post.excerpt));
-      results.append(row);
-    }
-    if(!results.children.length) results.textContent='No matching articles.';
-    } search.oninput=render;render();
-  } catch(error) {
-    articles.textContent = error.message === 'Article not found.' ? error.message :
-      controller.signal.aborted ? 'Loading timed out.' : 'Articles could not be loaded.';
-    const retry = element('button','Retry');
-    retry.className = 'btn btn--primary btn--sm';
-    retry.onclick = showArticles;
-    articles.append(' ',retry);
+    if (id) showStory(data);
+    else showListing(data);
+  } catch {
+    message(controller.signal.aborted ? 'Loading timed out.' : 'Articles could not be loaded.',showArticles,'Retry');
   } finally {
     clearTimeout(timer);
   }

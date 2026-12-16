@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://backend-for-getxh-automation.onrender.com; base-uri 'none'; form-action 'none'">
-<title>Admin | Dohat</title><link rel="stylesheet" href="/assets/css/desk.css?v=dohat-mark"><script defer src="/assets/js/article-body.js"></script><script defer src="/assets/js/desk.js"></script><link rel="icon" sizes="16x16" href="/assets/dohat-16.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: https:; connect-src https://backend-for-getxh-automation.onrender.com; base-uri 'none'; form-action 'none'">
+<title>Admin | Dohat</title><link rel="stylesheet" href="/assets/css/desk.css?v=posts-2"><link rel="stylesheet" href="/assets/css/story.css?v=2"><script defer src="/assets/js/article-body.js?v=2"></script><script defer src="/assets/js/desk.js?v=posts-2"></script><link rel="icon" sizes="16x16" href="/assets/dohat-16.png">
 <link rel="icon" sizes="32x32" href="/assets/dohat-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/dohat-180.png">
 </head>
@@ -11,16 +11,68 @@
 <main><section id="login">
 <form id="signin"><h1 id="title">Admin sign in</h1><p id="hint" hidden></p><label for="credential" id="caption">Password</label><input id="credential" type="password" required autocomplete="current-password" aria-describedby="hint state">
 <button class="primary" id="submit">Continue</button><button type="button" id="restart" hidden>Back to password</button></form></section>
-<section id="inbox" hidden><nav class="desk-nav" aria-label="Workspace"><button id="tabInbox" aria-pressed="true">Enquiries</button><button id="tabBlog" aria-pressed="false">All posts</button><a href="/blog/">View live blog</a></nav><div class="heading"><h1 id="deskTitle">Enquiry inbox</h1><div><button id="refresh">Refresh</button> <button id="logout">Sign out</button></div></div>
+<section id="inbox" hidden><nav class="desk-nav" aria-label="Workspace"><button id="tabInbox" aria-pressed="true">Enquiries</button><button id="tabBlog" aria-pressed="false">Blog posts</button><a href="/blog/">View live blog</a></nav><div class="heading"><h1 id="deskTitle">Enquiry inbox</h1><div><button id="refresh">Refresh</button> <button id="logout">Sign out</button></div></div>
 <section id="blogWorkspace" hidden>
-<div class="tools"><label>Search posts<input type="search" id="postSearch" placeholder="Title or category"></label><button id="newPost" class="primary">New post</button></div>
-<div id="postLibrary"></div>
-<form id="postForm" hidden><h2 id="editorHeading">New post</h2>
-<label>Post title<input name="title" required maxlength="160"></label>
-<label>Category<input name="category" maxlength="60"></label>
-<label>Short summary<textarea name="excerpt" maxlength="300" rows="2"></textarea></label>
-<label>Cover image URL<input type="url" name="cover" pattern="https://.+" placeholder="https://" maxlength="2048"></label>
-<label>Article<textarea name="body" required maxlength="60000" rows="12"></textarea></label>
-<details id="preview"><summary>Preview article</summary><div id="articlePreview"></div></details><button type="submit" value="draft">Save draft</button> <button type="submit" value="published" class="primary">Publish</button>
-<button type="button" id="cancelPost">Close editor</button></form></section><section id="enquiryWorkspace"><div class="tools"><label>Search enquiries<input type="search" id="search" placeholder="Name, business or phone"></label><label>Status<select id="filter"><option>All statuses</option><option>New</option><option>Contacted</option><option>Closed</option></select></label></div>
+  <div id="library">
+    <div id="stats" aria-label="Post counts"></div>
+    <div class="library-tools">
+      <label>Search posts<input type="search" id="postSearch" placeholder="Title, topic or summary"></label>
+      <label>Category<select id="postCategory"><option value="">All categories</option></select></label>
+      <label>Status<select id="postStatus"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option></select></label>
+      <button id="newPost" class="primary">+ New post</button>
+    </div>
+    <div class="library-head"><span id="resultCount" role="status"></span><button id="rebuild" hidden>Rebuild blog pages</button></div>
+    <div id="postLibrary"></div>
+  </div>
+  <form id="postForm" hidden>
+    <div class="editor-head"><h2 id="editorHeading">New post</h2><button type="button" id="cancelPost">Close editor</button></div>
+    <p id="featureNote" class="hint"></p>
+    <label>Post title<input name="title" required maxlength="160" placeholder="Give your article a clear title"></label>
+    <label>Category<input name="category" list="categories" maxlength="60" placeholder="Choose a topic or type a new one"></label>
+    <datalist id="categories"></datalist>
+    <label>Short summary<textarea name="excerpt" maxlength="300" rows="2" placeholder="What will readers learn?"></textarea></label>
+    <details>
+      <summary>Search appearance</summary>
+      <label>SEO title<input name="seo_title" maxlength="70" placeholder="Defaults to your post title"></label>
+      <label>Meta description<textarea name="seo_description" rows="2" maxlength="170" placeholder="Defaults to the summary"></textarea></label>
+      <label>Target keyword<input name="focus_keyword" maxlength="100"></label>
+      <div id="snippet"></div>
+    </details>
+    <details open>
+      <summary>Cover image</summary>
+      <label>Choose JPG, PNG or WebP<input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Or paste an HTTPS image URL<input type="url" name="cover" pattern="https://.+" maxlength="2048" placeholder="https://"></label>
+      <div id="coverFrame"></div><button id="clearCover" type="button" hidden>Remove cover</button>
+      <label>Cover alt text<input name="cover_alt" maxlength="300" placeholder="Describe the image for readers"></label>
+    </details>
+    <div class="editor-head"><label for="bodyText">Article</label><span id="wordCount"></span></div>
+    <div id="formatBar" role="group" aria-label="Format selected text"></div>
+    <textarea name="body" id="bodyText" rows="12" required maxlength="60000" placeholder="Write here or paste HTML. Select text and use the formatting tools above."></textarea>
+    <details id="inlinePanel">
+      <summary>Insert image into article</summary>
+      <label>Choose an image<input type="file" id="inlineFile" accept="image/jpeg,image/png,image/webp"></label>
+      <label>Or paste an HTTPS image URL<input type="url" id="inlineUrl" maxlength="2048"></label>
+      <label>Alt text<input id="inlineAlt" maxlength="300"></label>
+      <label>Caption (optional)<input id="inlineCaption" maxlength="300"></label>
+      <button type="button" id="insertImage">Insert at cursor</button>
+    </details>
+    <details id="schedulePanel">
+      <summary>Schedule publication</summary>
+      <label>Publish at <span id="zone"></span><input type="datetime-local" id="scheduleTime"></label>
+      <button type="button" id="schedulePost">Schedule post</button>
+      <p class="hint" id="scheduleHint"></p>
+    </details>
+    <p role="status" id="editorStatus"></p>
+    <div class="editor-actions">
+      <button type="button" id="preview">Preview</button>
+      <button type="submit" value="draft" id="draft">Save draft</button>
+      <button type="submit" value="published" class="primary">Publish</button>
+    </div>
+  </form>
+  <dialog id="reader" aria-label="Article preview">
+    <div class="editor-head"><strong>Article preview</strong><button id="closeReader">Close preview</button></div>
+    <div id="articlePreview"></div>
+  </dialog>
+</section>
+<section id="enquiryWorkspace"><div class="tools"><label>Search enquiries<input type="search" id="search" placeholder="Name, business or phone"></label><label>Status<select id="filter"><option>All statuses</option><option>New</option><option>Contacted</option><option>Closed</option></select></label></div>
 <p id="count"></p><div id="list"></div></section></section><p id="state" role="status"></p></main></body></html>

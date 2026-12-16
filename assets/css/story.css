@@ -1,0 +1,19 @@
+.story{max-width:740px;margin:auto;overflow-wrap:anywhere;color:#171a16;font:17px/1.7 var(--font,Desk,Arial,sans-serif)}
+.story>img,.story .article-text img{display:block;max-width:100%;height:auto;border-radius:10px;margin:20px auto}
+.story>img{width:100%;max-height:430px;object-fit:cover}
+.story .story-meta{font-size:14px;color:#52634a;margin:26px 0 12px}
+.story h1,.journal .story h1{font:normal clamp(32px,5vw,52px)/1.1 var(--display,Editorial,Georgia,serif);letter-spacing:-.035em;margin:0 0 18px}
+.story .story-intro{font-size:1.12em;color:#4c5449;margin:16px 0}
+.story .article-text,.journal .story .article-text{font-size:inherit;line-height:inherit;max-width:66ch;margin:28px auto 0;white-space:pre-line}
+.story .article-text h2,.story .article-text h3{line-height:1.24;margin:1.35em 0 .45em;font-weight:650;font-family:inherit;letter-spacing:-.02em}
+.story .article-text h2{font-size:1.45em}
+.story .article-text h3{font-size:1.17em}
+.story .article-text p{margin:0 0 1em}
+.story .article-text :is(ul,ol){padding-left:1.6em;margin:1em 0}
+.story .article-text ul{list-style:disc}
+.story .article-text ol{list-style:decimal}
+.story .article-text blockquote{border-left:3px solid #689232;margin:22px 0;padding-left:18px;font-style:italic}
+.story .article-text a{color:#40670c;text-decoration:underline;text-underline-offset:3px}
+.story .article-text pre{overflow:auto;white-space:pre-wrap;background:#eef1e9;padding:12px}
+.story .article-text figure{margin:24px 0}
+.story .article-text figcaption{font-size:14px;text-align:center;color:#565f51;margin-top:-8px}
